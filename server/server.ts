@@ -11,7 +11,7 @@ import addressRouter from "./routes/addressRoutes.js";
 import adminRouter from "./routes/adminRoutes.js";
 import deliveryPartnerRouter from "./routes/deliveryPartnerRoutes.js";
 import { stripeWebhook } from "./controllers/webhooks.js";
-
+import { medicinePrisma } from "./config/medicinePrisma.js";
 import nodemailer from "nodemailer";
 const app = express();
 app.get("/hello", (req, res) => {
@@ -112,6 +112,35 @@ app.use(cors({
 
 app.use(express.json());
 app.post("/api/stripe", express.raw({ type: "application/json" }), stripeWebhook);
+
+const verifyMedicineDatabase = async () => {
+    try {
+        const [master, images, sources] = await Promise.all([
+            medicinePrisma.$queryRaw<Array<{ count: number }>>`
+                SELECT COUNT(*)::int AS count
+                FROM public.medicine_master
+            `,
+            medicinePrisma.$queryRaw<Array<{ count: number }>>`
+                SELECT COUNT(*)::int AS count
+                FROM public.medicine_images
+            `,
+            medicinePrisma.$queryRaw<Array<{ count: number }>>`
+                SELECT COUNT(*)::int AS count
+                FROM public.medicine_source_urls
+            `,
+        ]);
+
+        console.log("MEDICINE DATABASE CONNECTION SUCCESSFUL");
+        console.log("Medicine master:", master[0].count);
+        console.log("Medicine images:", images[0].count);
+        console.log("Medicine source URLs:", sources[0].count);
+
+    } catch (error) {
+        console.error("MEDICINE DATABASE CONNECTION FAILED:", error);
+    }
+};
+
+void verifyMedicineDatabase();
 
 const port = process.env.PORT || 5000;
 
