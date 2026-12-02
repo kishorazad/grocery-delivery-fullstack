@@ -6,13 +6,13 @@ const sendPush = async ({ token, title, body, image, }) => {
         notification: {
             title,
             body,
-            image,
+            ...(image ? { imageUrl: image } : {}),
         },
         webpush: {
             notification: {
                 title,
                 body,
-                image,
+                ...(image ? { image } : {}),
                 icon: "/logo.png",
             },
         },

@@ -1,6 +1,7 @@
 import { prisma } from "../config/prisma.js";
 import { inngest } from "../inngest/index.js";
 import Stripe from "stripe";
+import sendEmail from "../config/nodemailer.js";
 import orderTemplate from "../templates/orderTemplate.js";
 import sendPush from "../utils/sendPush.js";
 // Create order

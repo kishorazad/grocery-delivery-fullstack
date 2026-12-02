@@ -48,6 +48,9 @@ export type ProductSumAggregateOutputType = {
 
 export type ProductMinAggregateOutputType = {
   id: string | null
+  sourceMedicineId: string | null
+  catalogType: string | null
+  isActive: boolean | null
   name: string | null
   slug: string | null
   description: string | null
@@ -107,6 +110,9 @@ export type ProductMinAggregateOutputType = {
 
 export type ProductMaxAggregateOutputType = {
   id: string | null
+  sourceMedicineId: string | null
+  catalogType: string | null
+  isActive: boolean | null
   name: string | null
   slug: string | null
   description: string | null
@@ -166,6 +172,9 @@ export type ProductMaxAggregateOutputType = {
 
 export type ProductCountAggregateOutputType = {
   id: number
+  sourceMedicineId: number
+  catalogType: number
+  isActive: number
   name: number
   slug: number
   description: number
@@ -248,6 +257,9 @@ export type ProductSumAggregateInputType = {
 
 export type ProductMinAggregateInputType = {
   id?: true
+  sourceMedicineId?: true
+  catalogType?: true
+  isActive?: true
   name?: true
   slug?: true
   description?: true
@@ -307,6 +319,9 @@ export type ProductMinAggregateInputType = {
 
 export type ProductMaxAggregateInputType = {
   id?: true
+  sourceMedicineId?: true
+  catalogType?: true
+  isActive?: true
   name?: true
   slug?: true
   description?: true
@@ -366,6 +381,9 @@ export type ProductMaxAggregateInputType = {
 
 export type ProductCountAggregateInputType = {
   id?: true
+  sourceMedicineId?: true
+  catalogType?: true
+  isActive?: true
   name?: true
   slug?: true
   description?: true
@@ -513,6 +531,9 @@ export type ProductGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type ProductGroupByOutputType = {
   id: string
+  sourceMedicineId: string | null
+  catalogType: string
+  isActive: boolean
   name: string
   slug: string
   description: string | null
@@ -596,6 +617,9 @@ export type ProductWhereInput = {
   OR?: Prisma.ProductWhereInput[]
   NOT?: Prisma.ProductWhereInput | Prisma.ProductWhereInput[]
   id?: Prisma.StringFilter<"Product"> | string
+  sourceMedicineId?: Prisma.StringNullableFilter<"Product"> | string | null
+  catalogType?: Prisma.StringFilter<"Product"> | string
+  isActive?: Prisma.BoolFilter<"Product"> | boolean
   name?: Prisma.StringFilter<"Product"> | string
   slug?: Prisma.StringFilter<"Product"> | string
   description?: Prisma.StringNullableFilter<"Product"> | string | null
@@ -657,6 +681,9 @@ export type ProductWhereInput = {
 
 export type ProductOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  sourceMedicineId?: Prisma.SortOrderInput | Prisma.SortOrder
+  catalogType?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -718,10 +745,13 @@ export type ProductOrderByWithRelationInput = {
 
 export type ProductWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  sourceMedicineId?: string
   slug?: string
   AND?: Prisma.ProductWhereInput | Prisma.ProductWhereInput[]
   OR?: Prisma.ProductWhereInput[]
   NOT?: Prisma.ProductWhereInput | Prisma.ProductWhereInput[]
+  catalogType?: Prisma.StringFilter<"Product"> | string
+  isActive?: Prisma.BoolFilter<"Product"> | boolean
   name?: Prisma.StringFilter<"Product"> | string
   description?: Prisma.StringNullableFilter<"Product"> | string | null
   composition?: Prisma.StringNullableFilter<"Product"> | string | null
@@ -778,10 +808,13 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   categoryRelation?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
-}, "id" | "slug">
+}, "id" | "sourceMedicineId" | "slug">
 
 export type ProductOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  sourceMedicineId?: Prisma.SortOrderInput | Prisma.SortOrder
+  catalogType?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -850,6 +883,9 @@ export type ProductScalarWhereWithAggregatesInput = {
   OR?: Prisma.ProductScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ProductScalarWhereWithAggregatesInput | Prisma.ProductScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Product"> | string
+  sourceMedicineId?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  catalogType?: Prisma.StringWithAggregatesFilter<"Product"> | string
+  isActive?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   name?: Prisma.StringWithAggregatesFilter<"Product"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Product"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
@@ -910,6 +946,9 @@ export type ProductScalarWhereWithAggregatesInput = {
 
 export type ProductCreateInput = {
   id?: string
+  sourceMedicineId?: string | null
+  catalogType?: string
+  isActive?: boolean
   name: string
   slug: string
   description?: string | null
@@ -970,6 +1009,9 @@ export type ProductCreateInput = {
 
 export type ProductUncheckedCreateInput = {
   id?: string
+  sourceMedicineId?: string | null
+  catalogType?: string
+  isActive?: boolean
   name: string
   slug: string
   description?: string | null
@@ -1030,6 +1072,9 @@ export type ProductUncheckedCreateInput = {
 
 export type ProductUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceMedicineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catalogType?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1090,6 +1135,9 @@ export type ProductUpdateInput = {
 
 export type ProductUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceMedicineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catalogType?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1150,6 +1198,9 @@ export type ProductUncheckedUpdateInput = {
 
 export type ProductCreateManyInput = {
   id?: string
+  sourceMedicineId?: string | null
+  catalogType?: string
+  isActive?: boolean
   name: string
   slug: string
   description?: string | null
@@ -1210,6 +1261,9 @@ export type ProductCreateManyInput = {
 
 export type ProductUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceMedicineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catalogType?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1269,6 +1323,9 @@ export type ProductUpdateManyMutationInput = {
 
 export type ProductUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceMedicineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catalogType?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1347,6 +1404,9 @@ export type StringNullableListFilter<$PrismaModel = never> = {
 
 export type ProductCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  sourceMedicineId?: Prisma.SortOrder
+  catalogType?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -1417,6 +1477,9 @@ export type ProductAvgOrderByAggregateInput = {
 
 export type ProductMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  sourceMedicineId?: Prisma.SortOrder
+  catalogType?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -1476,6 +1539,9 @@ export type ProductMaxOrderByAggregateInput = {
 
 export type ProductMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  sourceMedicineId?: Prisma.SortOrder
+  catalogType?: Prisma.SortOrder
+  isActive?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -1616,6 +1682,9 @@ export type NullableBoolFieldUpdateOperationsInput = {
 
 export type ProductCreateWithoutCategoryRelationInput = {
   id?: string
+  sourceMedicineId?: string | null
+  catalogType?: string
+  isActive?: boolean
   name: string
   slug: string
   description?: string | null
@@ -1675,6 +1744,9 @@ export type ProductCreateWithoutCategoryRelationInput = {
 
 export type ProductUncheckedCreateWithoutCategoryRelationInput = {
   id?: string
+  sourceMedicineId?: string | null
+  catalogType?: string
+  isActive?: boolean
   name: string
   slug: string
   description?: string | null
@@ -1763,6 +1835,9 @@ export type ProductScalarWhereInput = {
   OR?: Prisma.ProductScalarWhereInput[]
   NOT?: Prisma.ProductScalarWhereInput | Prisma.ProductScalarWhereInput[]
   id?: Prisma.StringFilter<"Product"> | string
+  sourceMedicineId?: Prisma.StringNullableFilter<"Product"> | string | null
+  catalogType?: Prisma.StringFilter<"Product"> | string
+  isActive?: Prisma.BoolFilter<"Product"> | boolean
   name?: Prisma.StringFilter<"Product"> | string
   slug?: Prisma.StringFilter<"Product"> | string
   description?: Prisma.StringNullableFilter<"Product"> | string | null
@@ -1823,6 +1898,9 @@ export type ProductScalarWhereInput = {
 
 export type ProductCreateManyCategoryRelationInput = {
   id?: string
+  sourceMedicineId?: string | null
+  catalogType?: string
+  isActive?: boolean
   name: string
   slug: string
   description?: string | null
@@ -1882,6 +1960,9 @@ export type ProductCreateManyCategoryRelationInput = {
 
 export type ProductUpdateWithoutCategoryRelationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceMedicineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catalogType?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1941,6 +2022,9 @@ export type ProductUpdateWithoutCategoryRelationInput = {
 
 export type ProductUncheckedUpdateWithoutCategoryRelationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceMedicineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catalogType?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2000,6 +2084,9 @@ export type ProductUncheckedUpdateWithoutCategoryRelationInput = {
 
 export type ProductUncheckedUpdateManyWithoutCategoryRelationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceMedicineId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  catalogType?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2061,6 +2148,9 @@ export type ProductUncheckedUpdateManyWithoutCategoryRelationInput = {
 
 export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  sourceMedicineId?: boolean
+  catalogType?: boolean
+  isActive?: boolean
   name?: boolean
   slug?: boolean
   description?: boolean
@@ -2122,6 +2212,9 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 
 export type ProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  sourceMedicineId?: boolean
+  catalogType?: boolean
+  isActive?: boolean
   name?: boolean
   slug?: boolean
   description?: boolean
@@ -2183,6 +2276,9 @@ export type ProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 
 export type ProductSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  sourceMedicineId?: boolean
+  catalogType?: boolean
+  isActive?: boolean
   name?: boolean
   slug?: boolean
   description?: boolean
@@ -2244,6 +2340,9 @@ export type ProductSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 
 export type ProductSelectScalar = {
   id?: boolean
+  sourceMedicineId?: boolean
+  catalogType?: boolean
+  isActive?: boolean
   name?: boolean
   slug?: boolean
   description?: boolean
@@ -2302,7 +2401,7 @@ export type ProductSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "composition" | "medicineType" | "manufacturer" | "primaryUse" | "shortDescription" | "price" | "originalPrice" | "mrp" | "discountPercent" | "image" | "imageUrl" | "imageUrls" | "category" | "categoryId" | "prescriptionRequired" | "stock" | "rating" | "reviewCount" | "productForm" | "packaging" | "packageInfo" | "introduction" | "benefits" | "useOf" | "safetyAdvice" | "sideEffects" | "howToUse" | "storage" | "howItWorks" | "interaction" | "alcoholInteraction" | "pregnancyInteraction" | "lactationInteraction" | "drivingInteraction" | "kidneyInteraction" | "liverInteraction" | "factBox" | "qna" | "faq" | "substitutes" | "warnings" | "quickTips" | "manufacturerDetails" | "marketerDetails" | "manufacturerAddress" | "reference" | "countryOfOrigin" | "expiration" | "dosage" | "marketer" | "ifMiss" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sourceMedicineId" | "catalogType" | "isActive" | "name" | "slug" | "description" | "composition" | "medicineType" | "manufacturer" | "primaryUse" | "shortDescription" | "price" | "originalPrice" | "mrp" | "discountPercent" | "image" | "imageUrl" | "imageUrls" | "category" | "categoryId" | "prescriptionRequired" | "stock" | "rating" | "reviewCount" | "productForm" | "packaging" | "packageInfo" | "introduction" | "benefits" | "useOf" | "safetyAdvice" | "sideEffects" | "howToUse" | "storage" | "howItWorks" | "interaction" | "alcoholInteraction" | "pregnancyInteraction" | "lactationInteraction" | "drivingInteraction" | "kidneyInteraction" | "liverInteraction" | "factBox" | "qna" | "faq" | "substitutes" | "warnings" | "quickTips" | "manufacturerDetails" | "marketerDetails" | "manufacturerAddress" | "reference" | "countryOfOrigin" | "expiration" | "dosage" | "marketer" | "ifMiss" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   categoryRelation?: boolean | Prisma.Product$categoryRelationArgs<ExtArgs>
 }
@@ -2320,6 +2419,9 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    sourceMedicineId: string | null
+    catalogType: string
+    isActive: boolean
     name: string
     slug: string
     description: string | null
@@ -2801,6 +2903,9 @@ export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface ProductFieldRefs {
   readonly id: Prisma.FieldRef<"Product", 'String'>
+  readonly sourceMedicineId: Prisma.FieldRef<"Product", 'String'>
+  readonly catalogType: Prisma.FieldRef<"Product", 'String'>
+  readonly isActive: Prisma.FieldRef<"Product", 'Boolean'>
   readonly name: Prisma.FieldRef<"Product", 'String'>
   readonly slug: Prisma.FieldRef<"Product", 'String'>
   readonly description: Prisma.FieldRef<"Product", 'String'>

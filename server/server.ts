@@ -12,6 +12,7 @@ import adminRouter from "./routes/adminRoutes.js";
 import deliveryPartnerRouter from "./routes/deliveryPartnerRoutes.js";
 import { stripeWebhook } from "./controllers/webhooks.js";
 import { medicinePrisma } from "./config/medicinePrisma.js";
+import medicineRouter from "./routes/medicineRoutes.js";
 import nodemailer from "nodemailer";
 const app = express();
 app.get("/hello", (req, res) => {
@@ -95,7 +96,7 @@ app.get("/api/test-mail", async (req: Request, res: Response) => {
     }
 });
 
-app.post("/api/stripe", express.raw({ type: "application/json" }), stripeWebhook);
+
 
 // Middleware
 app.use(cors({
@@ -149,6 +150,10 @@ app.get("/", (req: Request, res: Response) => {
 });
 app.use("/api/auth", authRouter);
 app.use("/api/products", productRouter);
+
+// Medicine catalogue API
+app.use("/api/medicines", medicineRouter);
+
 app.use("/api/upload", uploadRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/inngest", serve({ client: inngest, functions }));

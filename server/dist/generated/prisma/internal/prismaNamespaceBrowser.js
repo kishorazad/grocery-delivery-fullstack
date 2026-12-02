@@ -44,7 +44,8 @@ export const ModelName = {
     Category: 'Category',
     Product: 'Product',
     Order: 'Order',
-    DeliveryPartner: 'DeliveryPartner'
+    DeliveryPartner: 'DeliveryPartner',
+    Notification: 'Notification'
 };
 /*
  * Enums
@@ -91,6 +92,9 @@ export const CategoryScalarFieldEnum = {
 };
 export const ProductScalarFieldEnum = {
     id: 'id',
+    sourceMedicineId: 'sourceMedicineId',
+    catalogType: 'catalogType',
+    isActive: 'isActive',
     name: 'name',
     slug: 'slug',
     description: 'description',
@@ -180,6 +184,15 @@ export const DeliveryPartnerScalarFieldEnum = {
     isActive: 'isActive',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
+};
+export const NotificationScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    title: 'title',
+    body: 'body',
+    image: 'image',
+    isRead: 'isRead',
+    createdAt: 'createdAt'
 };
 export const SortOrder = {
     asc: 'asc',

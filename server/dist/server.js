@@ -11,6 +11,8 @@ import addressRouter from "./routes/addressRoutes.js";
 import adminRouter from "./routes/adminRoutes.js";
 import deliveryPartnerRouter from "./routes/deliveryPartnerRoutes.js";
 import { stripeWebhook } from "./controllers/webhooks.js";
+import { medicinePrisma } from "./config/medicinePrisma.js";
+import medicineRouter from "./routes/medicineRoutes.js";
 import nodemailer from "nodemailer";
 const app = express();
 app.get("/hello", (req, res) => {
@@ -80,7 +82,6 @@ app.get("/api/test-mail", async (req, res) => {
         });
     }
 });
-app.post("/api/stripe", express.raw({ type: "application/json" }), stripeWebhook);
 // Middleware
 app.use(cors({
     origin: [
@@ -96,12 +97,40 @@ app.use(cors({
 ;
 app.use(express.json());
 app.post("/api/stripe", express.raw({ type: "application/json" }), stripeWebhook);
+const verifyMedicineDatabase = async () => {
+    try {
+        const [master, images, sources] = await Promise.all([
+            medicinePrisma.$queryRaw `
+                SELECT COUNT(*)::int AS count
+                FROM public.medicine_master
+            `,
+            medicinePrisma.$queryRaw `
+                SELECT COUNT(*)::int AS count
+                FROM public.medicine_images
+            `,
+            medicinePrisma.$queryRaw `
+                SELECT COUNT(*)::int AS count
+                FROM public.medicine_source_urls
+            `,
+        ]);
+        console.log("MEDICINE DATABASE CONNECTION SUCCESSFUL");
+        console.log("Medicine master:", master[0].count);
+        console.log("Medicine images:", images[0].count);
+        console.log("Medicine source URLs:", sources[0].count);
+    }
+    catch (error) {
+        console.error("MEDICINE DATABASE CONNECTION FAILED:", error);
+    }
+};
+void verifyMedicineDatabase();
 const port = process.env.PORT || 5000;
 app.get("/", (req, res) => {
     res.send("Server is Live!");
 });
 app.use("/api/auth", authRouter);
 app.use("/api/products", productRouter);
+// Medicine catalogue API
+app.use("/api/medicines", medicineRouter);
 app.use("/api/upload", uploadRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/inngest", serve({ client: inngest, functions }));

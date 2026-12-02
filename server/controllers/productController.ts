@@ -180,54 +180,45 @@ export const getProducts = async (
 
 // GET /api/products/:slug
 
-export const getProductBySlug =
-    async (
-        req: Request,
-        res: Response
-    ) => {
 
-        const product =
-            await prisma.product.findFirst({
+export const getProductBySlug = async (
+    req: Request,
+    res: Response
+) => {
+    const slugParam = req.params.slug;
+    const slug = Array.isArray(slugParam)
+        ? slugParam[0]
+        : slugParam;
 
-                where: {
-                    slug:
-                        req.params.slug,
-                },
-            });
+    const product = await prisma.product.findFirst({
+        where: {
+            slug: slug,
+        },
+    });
 
-        if (!product) {
-
-            res.status(404).json({
-                message:
-                    "Product not found",
-            });
-
-            return;
-        }
-
-        const discount =
-            product.originalPrice &&
-            product.price
-
-                ? Math.round(
-                      (
-                          (
-                              product.originalPrice -
-                              product.price
-                          ) /
-                          product.originalPrice
-                      ) * 100
-                  )
-
-                : 0;
-
-        res.json({
-            product: {
-                ...product,
-                discount,
-            },
+    if (!product) {
+        res.status(404).json({
+            message: "Product not found",
         });
-    };
+        return;
+    }
+
+    const discount =
+        product.originalPrice && product.price
+            ? Math.round(
+                ((product.originalPrice - product.price) /
+                    product.originalPrice) * 100
+            )
+            : 0;
+
+    res.json({
+        product: {
+            ...product,
+            discount,
+        },
+    });
+};
+
 
 // POST /api/products
 export const createProduct = async (

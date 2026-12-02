@@ -1,3 +1,4 @@
+
 import admin from "../config/firebase.js";
 
 const sendPush = async ({
@@ -11,39 +12,28 @@ const sendPush = async ({
     body: string;
     image?: string;
 }) => {
+    console.log("PUSH TOKEN:", token);
 
-    console.log(
-        "PUSH TOKEN:",
-        token
-    );
+    const response = await admin.messaging().send({
+        token,
 
-    const response =
-        await admin.messaging().send({
+        notification: {
+            title,
+            body,
+            ...(image ? { imageUrl: image } : {}),
+        },
 
-            token,
-
+        webpush: {
             notification: {
                 title,
                 body,
-                image,
-                
+                ...(image ? { image } : {}),
+                icon: "/logo.png",
             },
+        },
+    });
 
-            webpush: {
-                notification: {
-                    title,
-                    body,
-                  image,
-                    icon:
-                        "/logo.png",
-                },
-            },
-        });
-
-    console.log(
-        "PUSH RESPONSE:",
-        response
-    );
+    console.log("PUSH RESPONSE:", response);
 };
 
 export default sendPush;
