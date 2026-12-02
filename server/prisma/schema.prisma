@@ -67,7 +67,10 @@ model Category {
 
 model Product {
     id                    String   @id @default(uuid())
-
+ sourceMedicineId  String?  @unique
+    catalogType       String   @default("GROCERY")
+    isActive          Boolean  @default(true)
+ 
     name                  String
     slug                  String   @unique
 
