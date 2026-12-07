@@ -155,6 +155,9 @@ app.use("/api/products", productRouter);
 // Medicine catalogue API
 app.use("/api/medicines", medicineRouter);
 
+// New extended medicine catalogue API
+app.use("/api/medicine-catalog", medicineCatalogRouter);
+
 app.use("/api/upload", uploadRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/inngest", serve({ client: inngest, functions }));
