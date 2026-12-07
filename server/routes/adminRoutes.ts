@@ -1,19 +1,64 @@
+
 import express from "express";
+
 import auth from "../middleware/auth.js";
 import admin from "../middleware/admin.js";
-import { assignDeliveryPartner, createDeliveryPartner, getAdminStats, getDeliveryPartners, importMedicines, updateDeliveryPartner, uploadProductImage, sendNotificationToAll } from "../controllers/adminController.js";
 import upload from "../middleware/upload.js";
 
-
+import {
+    assignDeliveryPartner,
+    createDeliveryPartner,
+    getAdminStats,
+    getDeliveryPartners,
+    importMedicines,
+    updateDeliveryPartner,
+    uploadProductImage,
+    sendNotificationToAll
+} from "../controllers/adminController.js";
 
 const adminRouter = express.Router();
 
+// Admin dashboard statistics
+adminRouter.get(
+    "/stats",
+    auth,
+    admin,
+    getAdminStats
+);
 
-adminRouter.get("/stats", auth, admin, getAdminStats);
-adminRouter.get("/delivery-partners", auth, admin, getDeliveryPartners);
-adminRouter.post("/delivery-partners", auth, admin, upload.single("image"), createDeliveryPartner);
-adminRouter.put("/delivery-partners/:id", auth, admin, upload.single("image"), updateDeliveryPartner);
-adminRouter.put("/orders/:id/assign", auth, admin, assignDeliveryPartner);
+// Delivery partner routes
+adminRouter.get(
+    "/delivery-partners",
+    auth,
+    admin,
+    getDeliveryPartners
+);
+
+adminRouter.post(
+    "/delivery-partners",
+    auth,
+    admin,
+    upload.single("image"),
+    createDeliveryPartner
+);
+
+adminRouter.put(
+    "/delivery-partners/:id",
+    auth,
+    admin,
+    upload.single("image"),
+    updateDeliveryPartner
+);
+
+// Assign delivery partner to an order
+adminRouter.put(
+    "/orders/:id/assign",
+    auth,
+    admin,
+    assignDeliveryPartner
+);
+
+// Import medicines
 adminRouter.post(
     "/import-medicines",
     auth,
@@ -22,15 +67,20 @@ adminRouter.post(
     importMedicines
 );
 
+// Upload product image
 adminRouter.post(
-   "/upload-product-image",
-   auth,
-   upload.single("image"),
-   uploadProductImage
+    "/upload-product-image",
+    auth,
+    admin,
+    upload.single("image"),
+    uploadProductImage
 );
 
+// Send notification to all users
 adminRouter.post(
     "/send-notification",
+    auth,
+    admin,
     sendNotificationToAll
 );
 
