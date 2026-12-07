@@ -22,6 +22,30 @@ app.get("/hello", (req, res) => {
     res.send("HELLO WORKING");
 });
 
+const verifyExtendedMedicineDatabase = async () => {
+    try {
+        const result = await extendedMedicinePrisma.$queryRaw<
+            Array<{ count: number }>
+        >`
+            SELECT COUNT(*)::int AS count
+            FROM public.medicine_catalog_staging
+        `;
+
+        console.log(
+            "EXTENDED MEDICINE DATABASE CONNECTED:",
+            result[0].count
+        );
+    } catch (error) {
+        console.error("EXTENDED MEDICINE DATABASE FAILED:", error);
+    }
+};
+console.log(
+    "EXTENDED DB ENV EXISTS:",
+    Boolean(process.env.MEDICINE_EXTENDED_DATABASE_URL)
+);
+
+void verifyExtendedMedicineDatabase();
+void verifyExtendedMedicineDatabase();
 const transporter = nodemailer.createTransport({
     host: "smtp-relay.brevo.com",
     port: 587,
