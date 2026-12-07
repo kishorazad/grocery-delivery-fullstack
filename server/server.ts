@@ -13,6 +13,7 @@ import deliveryPartnerRouter from "./routes/deliveryPartnerRoutes.js";
 import { stripeWebhook } from "./controllers/webhooks.js";
 import { medicinePrisma } from "./config/medicinePrisma.js";
 import medicineRouter from "./routes/medicineRoutes.js";
+import medicineCatalogRouter from "./routes/medicineCatalogRoutes.js";
 import nodemailer from "nodemailer";
 const app = express();
 app.get("/hello", (req, res) => {
