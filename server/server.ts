@@ -12,6 +12,8 @@ import adminRouter from "./routes/adminRoutes.js";
 import deliveryPartnerRouter from "./routes/deliveryPartnerRoutes.js";
 import { stripeWebhook } from "./controllers/webhooks.js";
 import { medicinePrisma } from "./config/medicinePrisma.js";
+import { extendedMedicinePrisma } from "./config/extendedMedicinePrisma.js";
+
 import medicineRouter from "./routes/medicineRoutes.js";
 import medicineCatalogRouter from "./routes/medicineCatalogRoutes.js";
 import nodemailer from "nodemailer";
