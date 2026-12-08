@@ -172,24 +172,7 @@ export default function AdminProducts() {
                 formData.append("file", file);
 
                 try {
-                    const token = localStorage.getItem("token");
-
-                    const response = await fetch(
-                        `${API_URL}/api/admin/import-medicines`,
-                        {
-                            method: "POST",
-                            headers: {
-                                Authorization: `Bearer ${token}`,
-                            },
-                            body: formData,
-                        }
-                    );
-
-                    const data = await response.json();
-
-                    if (!response.ok) {
-                        throw new Error(data.message || "Upload failed");
-                    }
+                    const { data } = await api.post("/admin/import-medicines", formData);
 
                     toast.success("Products imported successfully");
 
