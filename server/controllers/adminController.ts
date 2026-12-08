@@ -5,6 +5,70 @@ import * as XLSX from "xlsx";
 import cloudinary from "../config/cloudinary.js";
 import sendBulkPush from "../utils/sendBulkPush.js";
 import slugify from "slugify";
+import { extendedMedicinePrisma } from "../config/extendedMedicinePrisma.js";
+
+
+// Database 3 - Extended Medicine Dashboard Statistics
+export const getExtendedMedicineStats = async (
+    req: Request,
+    res: Response
+) => {
+    try {
+        const [
+            medicines,
+            sources,
+            provenance,
+            licenceReviews
+        ] = await Promise.all([
+            extendedMedicinePrisma.$queryRaw<
+                Array<{ total: number }>
+            >`
+                SELECT COUNT(*)::int AS total
+                FROM public.medicine_catalog_staging
+            `,
+
+            extendedMedicinePrisma.$queryRaw<
+                Array<{ total: number }>
+            >`
+                SELECT COUNT(*)::int AS total
+                FROM public.source_registry
+            `,
+
+            extendedMedicinePrisma.$queryRaw<
+                Array<{ total: number }>
+            >`
+                SELECT COUNT(*)::int AS total
+                FROM public.medicine_source_provenance
+            `,
+
+            extendedMedicinePrisma.$queryRaw<
+                Array<{ total: number }>
+            >`
+                SELECT COUNT(*)::int AS total
+                FROM public.medicine_license_review
+            `
+        ]);
+
+        return res.json({
+            success: true,
+            statistics: {
+                totalMedicines: medicines[0]?.total || 0,
+                totalSources: sources[0]?.total || 0,
+                totalProvenanceRecords: provenance[0]?.total || 0,
+                totalLicenceReviews: licenceReviews[0]?.total || 0
+            }
+        });
+
+    } catch (error) {
+        console.error("Extended medicine statistics error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch extended medicine statistics"
+        });
+    }
+};
+
 
 
 // get admin dashboard data
