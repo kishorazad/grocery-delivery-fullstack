@@ -1,0 +1,11 @@
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import api from '../config/api';
+export default function MedicineInformationPage(){
+ const {slug}=useParams();const [medicine,setMedicine]=useState<any>(null);const [error,setError]=useState('');
+ useEffect(()=>{let active=true;api.get('/medicine-information/'+encodeURIComponent(slug||'' )).then(r=>{if(!active)return;setMedicine(r.data.medicine);document.title=r.data.medicine.seo_title||r.data.medicine.medicine_name;let meta=document.querySelector('meta[name="description"]');if(!meta){meta=document.createElement('meta');meta.setAttribute('name','description');document.head.appendChild(meta);}meta.setAttribute('content',r.data.medicine.meta_description||'');}).catch(()=>{if(active)setError('This medicine information page is unavailable.');});return()=>{active=false;};},[slug]);
+ if(error)return <main className='max-w-3xl mx-auto p-8'><h1 className='text-2xl font-bold'>Medicine information unavailable</h1><p className='mt-2 text-gray-600'>{error}</p></main>;
+ if(!medicine)return <main className='max-w-3xl mx-auto p-8'>Loading medicine information…</main>;
+ const sections=[['About this medicine',medicine.description],['Uses',medicine.uses],['Benefits',medicine.benefits],['Side effects',medicine.side_effects],['How to use',medicine.how_to_use],['Storage',medicine.storage]];
+ return <main className='max-w-4xl mx-auto px-4 py-8 space-y-6 text-gray-800'><header className='border-b pb-5'><p className='text-sm text-green-700 font-medium'>PillNow Medicine Information</p><h1 className='text-3xl font-bold mt-2'>{medicine.medicine_name}</h1><p className='text-sm text-gray-500 mt-2'>{medicine.manufacturer||''}</p>{medicine.composition&&<p className='mt-3'><b>Composition:</b> {medicine.composition}</p>}</header>{sections.filter(x=>x[1]).map(([title,body])=><section key={String(title)}><h2 className='text-xl font-semibold mb-2'>{title}</h2><p className='whitespace-pre-line leading-7'>{body}</p></section>)}<aside className='rounded-xl bg-gray-50 p-4 text-sm text-gray-600'>This page provides general medicine information, not a substitute for advice from a qualified healthcare professional. Confirm dosage and suitability with your doctor or pharmacist.</aside></main>;
+}
