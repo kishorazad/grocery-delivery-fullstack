@@ -1,5 +1,6 @@
 
 import express from "express";
+import managedMedicineRouter from "./managedMedicineRoutes.js";
 
 import auth from "../middleware/auth.js";
 import admin from "../middleware/admin.js";
@@ -18,6 +19,9 @@ import {
 } from "../controllers/adminController.js";
 
 const adminRouter = express.Router();
+
+// Protected admin medicine database management
+adminRouter.use("/medicine-database", managedMedicineRouter);
 
 // Admin dashboard statistics
 adminRouter.get(
