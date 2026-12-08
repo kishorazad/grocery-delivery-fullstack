@@ -11,7 +11,7 @@ export default function AdminProducts() {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<"products" | "medicines">("products");
-    const [medicineQuery, setMedicineQuery] = useState("Cipcal");
+    const [medicineQuery, setMedicineQuery] = useState("");
     const [medicines, setMedicines] = useState<any[]>([]);
     const [medicineLoading, setMedicineLoading] = useState(false);
     const [medicineError, setMedicineError] = useState("");
@@ -113,7 +113,7 @@ export default function AdminProducts() {
             <div className="bg-white rounded-2xl shadow-sm border border-app-border overflow-hidden">
                 <div className="px-6 pt-5 flex items-center gap-2 border-b border-app-border">
                     <button onClick={() => setActiveTab("products")} className={"px-4 py-3 text-sm font-semibold border-b-2 " + (activeTab === "products" ? "border-app-green text-app-green" : "border-transparent text-zinc-500")}>Store Products</button>
-                    <button onClick={() => { setActiveTab("medicines"); void loadManagedMedicines("Cipcal", 1); }} className={"px-4 py-3 text-sm font-semibold border-b-2 flex items-center gap-2 " + (activeTab === "medicines" ? "border-app-green text-app-green" : "border-transparent text-zinc-500")}><DatabaseIcon className="size-4" /> Medicine Database</button>
+                    <button onClick={() => { setActiveTab("medicines"); void loadManagedMedicines("", 1); }} className={"px-4 py-3 text-sm font-semibold border-b-2 flex items-center gap-2 " + (activeTab === "medicines" ? "border-app-green text-app-green" : "border-transparent text-zinc-500")}><DatabaseIcon className="size-4" /> Medicine Database</button>
                 </div>
                 {activeTab === "medicines" ? (
                     <div className="p-6 space-y-5">
