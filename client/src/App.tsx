@@ -52,6 +52,7 @@ import AdminOrders from "./pages/admin/AdminOrders";
 import AdminDeliveryPartners from "./pages/admin/AdminDeliveryPartners";
 
 import ImportMedicines from "./pages/admin/ImportMedicines";
+import MedicineInformationAdmin from "./pages/admin/MedicineInformationAdmin";
 
 import DeliveryLogin from "./pages/delivery/DeliveryLogin";
 
@@ -264,6 +265,7 @@ onMessage(messaging, (payload) => {
                         path="import-medicines"
                         element={<ImportMedicines />}
                     />
+                    <Route path="medicine-information" element={<MedicineInformationAdmin />} />
 
                     <Route
                         path="orders"
