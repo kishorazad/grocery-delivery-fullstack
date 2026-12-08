@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../config/api';
-type Medicine={medicine_id:string;medicine_name:string;manufacturer?:string;composition?:string;seo_slug?:string;seo_title?:string;meta_description?:string;description?:string;uses?:string;benefits?:string;side_effects?:string;how_to_use?:string;storage?:string;is_published:boolean;source_cleared:boolean;content_review_status?:string;rag_status?:string};
+type Medicine={medicine_id:string;medicine_name:string;manufacturer?:string;composition?:string;seo_slug?:string;seo_title?:string;meta_description?:string;description?:string;uses?:string;benefits?:string;side_effects?:string;how_to_use?:string;storage?:string;is_published:boolean;source_cleared:boolean;content_review_status?:string;rag_status?:string;updated_at?:string};
 export default function MedicineInformationAdmin(){
  const [stats,setStats]=useState<any>({}),[rows,setRows]=useState<Medicine[]>([]),[q,setQ]=useState(''),[page,setPage]=useState(1),[total,setTotal]=useState(0),[selected,setSelected]=useState<string[]>([]),[editing,setEditing]=useState<Medicine|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const load=async()=>{try{const [a,b]=await Promise.all([api.get('/admin/medicine-information/dashboard'),api.get('/admin/medicine-information',{params:{q,page,limit:25}})]);setStats(a.data.stats||{});setRows(b.data.medicines||[]);setTotal(b.data.pagination?.total||0);}catch(e:any){setError(e?.response?.data?.message||'Unable to load medicine information catalogue');}};
