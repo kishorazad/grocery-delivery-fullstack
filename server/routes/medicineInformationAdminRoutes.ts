@@ -1,0 +1,11 @@
+import express from 'express';
+import auth from '../middleware/auth.js';
+import admin from '../middleware/admin.js';
+import { medicineInformationDashboard, listMedicineInformationAdmin, updateMedicineInformation, bulkUnpublishMedicineInformation } from '../controllers/medicineInformationController.js';
+const router=express.Router();
+router.use(auth,admin);
+router.get('/dashboard',medicineInformationDashboard);
+router.get('/',listMedicineInformationAdmin);
+router.put('/bulk-unpublish',bulkUnpublishMedicineInformation);
+router.put('/:id',updateMedicineInformation);
+export default router;
