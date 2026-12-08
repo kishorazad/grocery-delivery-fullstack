@@ -172,7 +172,7 @@ export default function AdminProducts() {
                 formData.append("file", file);
 
                 try {
-                    const { data } = await api.post("/admin/import-medicines", formData);
+                    await api.post("/admin/import-medicines", formData);
 
                     toast.success("Products imported successfully");
 
