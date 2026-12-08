@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { PlusIcon, EditIcon, XIcon } from "lucide-react";
+import { PlusIcon, EditIcon, XIcon, SearchIcon, DatabaseIcon } from "lucide-react";
 import type { Product } from "../../types";
 import Loading from "../../components/Loading";
 import api from "../../config/api";
@@ -13,6 +13,25 @@ const API_URL =
     "https://grocery-delivery-fullstack-xrcw.onrender.com";
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
+    const [activeTab, setActiveTab] = useState<"products" | "medicines">("products");
+    const [medicineQuery, setMedicineQuery] = useState("Cipcal");
+    const [medicines, setMedicines] = useState<any[]>([]);
+    const [medicineLoading, setMedicineLoading] = useState(false);
+    const [medicineError, setMedicineError] = useState("");
+
+    const searchMedicines = async (term = medicineQuery) => {
+        setMedicineLoading(true);
+        setMedicineError("");
+        try {
+            const { data } = await api.get("/medicines", { params: { q: term.trim(), limit: 50 } });
+            setMedicines(data.medicines || []);
+        } catch (error: any) {
+            setMedicines([]);
+            setMedicineError(error.response?.data?.message || "Unable to load live medicine database.");
+        } finally {
+            setMedicineLoading(false);
+        }
+    };
 
     const fetchProducts = async () => {
         try {
@@ -45,6 +64,26 @@ const API_URL =
     return (
         <>
             <div className="bg-white rounded-2xl shadow-sm border border-app-border overflow-hidden">
+                <div className="px-6 pt-5 flex items-center gap-2 border-b border-app-border">
+                    <button onClick={() => setActiveTab("products")} className={"px-4 py-3 text-sm font-semibold border-b-2 " + (activeTab === "products" ? "border-app-green text-app-green" : "border-transparent text-zinc-500")}>Store Products</button>
+                    <button onClick={() => { setActiveTab("medicines"); if (medicines.length === 0) void searchMedicines("Cipcal"); }} className={"px-4 py-3 text-sm font-semibold border-b-2 flex items-center gap-2 " + (activeTab === "medicines" ? "border-app-green text-app-green" : "border-transparent text-zinc-500")}><DatabaseIcon className="size-4" /> Medicine Database</button>
+                </div>
+                {activeTab === "medicines" ? (
+                    <div className="p-6 space-y-5">
+                        <div><h2 className="text-xl font-semibold text-zinc-900">Live Medicine Database</h2><p className="text-sm text-zinc-500 mt-1">Read-only search from the connected medicine master database (DB2). These records are not automatically added to Store Products.</p></div>
+                        <form className="flex flex-col sm:flex-row gap-2" onSubmit={(event) => { event.preventDefault(); void searchMedicines(); }}>
+                            <input value={medicineQuery} onChange={(event) => setMedicineQuery(event.target.value)} placeholder="Search by medicine name, ID or ingredient" className="flex-1 border border-app-border rounded-xl px-4 py-3 text-sm" />
+                            <button type="submit" disabled={medicineLoading || !medicineQuery.trim()} className="flex items-center justify-center gap-2 px-5 py-3 bg-app-green text-white rounded-xl text-sm font-medium disabled:opacity-60"><SearchIcon className="size-4" /> Search medicines</button>
+                        </form>
+                        {medicineLoading && <p className="text-sm text-zinc-500">Searching connected medicine database...</p>}
+                        {medicineError && <p className="text-sm text-red-600">{medicineError}</p>}
+                        {!medicineLoading && !medicineError && medicines.length === 0 && <p className="text-sm text-zinc-500">No medicine records found.</p>}
+                        {medicines.length > 0 && <div className="overflow-x-auto border border-app-border rounded-xl"><table className="w-full text-left text-sm">
+                            <thead className="bg-app-cream/50 text-zinc-500 uppercase text-xs"><tr><th className="px-4 py-3">Medicine name</th><th className="px-4 py-3">Medicine ID</th><th className="px-4 py-3">Manufacturer</th><th className="px-4 py-3">Composition</th><th className="px-4 py-3">Price</th><th className="px-4 py-3">Form / Pack</th></tr></thead>
+                            <tbody className="divide-y divide-app-border">{medicines.map((medicine) => <tr key={medicine.medicine_id}><td className="px-4 py-3 font-semibold text-zinc-900">{medicine.medicine_name}</td><td className="px-4 py-3 font-mono text-xs">{medicine.medicine_id}</td><td className="px-4 py-3">{medicine.manufacturer || "—"}</td><td className="px-4 py-3 whitespace-normal min-w-56">{medicine.composition_full || medicine.active_ingredient || medicine.salt_composition || "—"}</td><td className="px-4 py-3">{medicine.price_inr == null ? "—" : "₹" + medicine.price_inr}</td><td className="px-4 py-3">{[medicine.dosage_form, medicine.pack_size].filter(Boolean).join(" / ") || "—"}</td></tr>)}</tbody>
+                        </table></div>}
+                    </div>
+                ) : <>
                 <div className="px-6 py-5 border-b border-app-border flex items-center justify-between gap-4 flex-wrap">
                     <h2 className="text-xl font-semibold text-zinc-900">Products</h2>
                    
@@ -150,6 +189,7 @@ const API_URL =
                         </tbody>
                     </table>
                 </div>
+                </>}
             </div>
         </>
     );
