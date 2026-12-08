@@ -13,8 +13,17 @@ import {
     importMedicines,
     updateDeliveryPartner,
     uploadProductImage,
-    sendNotificationToAll
+    sendNotificationToAll,
+     getExtendedMedicineStats
 } from "../controllers/adminController.js";
+
+// Extended Medicine Database Statistics
+adminRouter.get(
+    "/extended-medicine/stats",
+    auth,
+    admin,
+    getExtendedMedicineStats
+);
 
 const adminRouter = express.Router();
 
