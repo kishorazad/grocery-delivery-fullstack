@@ -31,17 +31,19 @@ export default function MedicineInformationPage() {
   const { slug = '' } = useParams();
   const [medicine, setMedicine] = useState<Medicine | null>(null);
   const [related, setRelated] = useState<RelatedMedicine[]>([]);
+  const [contentApproved, setContentApproved] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    setLoading(true); setError(''); setMedicine(null); setRelated([]);
+    setLoading(true); setError(''); setMedicine(null); setRelated([]); setContentApproved(false);
     api.get('/medicine-information/' + encodeURIComponent(slug))
       .then(async response => {
         if (!active) return;
         const item: Medicine = response.data.medicine;
         setMedicine(item);
+        setContentApproved(response.data.content_approved === true);
         document.title = item.seo_title || item.medicine_name + ' - Medicine Information | PillNow';
         let meta = document.querySelector('meta[name="description"]');
         if (!meta) { meta = document.createElement('meta'); meta.setAttribute('name', 'description'); document.head.appendChild(meta); }
@@ -72,7 +74,7 @@ export default function MedicineInformationPage() {
               <div className="flex flex-col gap-5 sm:flex-row">
                 <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">{medicine.image_url ? <img src={medicine.image_url} alt={medicine.medicine_name} className="h-full w-full rounded-xl object-contain" onError={e => { e.currentTarget.style.display='none'; }}/> : <Pill size={54} strokeWidth={1.2}/>}</div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">PillNow medicine information</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">PillNow medicine catalogue</p>
                   <h1 className="mt-2 text-2xl font-bold leading-tight text-slate-900 md:text-3xl">{medicine.medicine_name}</h1>
                   <p className="mt-2 text-sm text-slate-600">{medicine.manufacturer || 'Manufacturer information not listed'}</p>
                   <div className="mt-4 flex flex-wrap gap-2">{medicine.dosage_form && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs">{medicine.dosage_form}</span>}{medicine.pack_size && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs">{medicine.pack_size}</span>}{medicine.prescription_status && <span className="rounded-full bg-amber-50 px-3 py-1 text-xs text-amber-800">{medicine.prescription_status}</span>}</div>
@@ -80,12 +82,13 @@ export default function MedicineInformationPage() {
                   <p className="mt-3 text-xs text-slate-400">Medicine ID: {medicine.medicine_id}</p>
                 </div>
               </div>
+              {!contentApproved && <div className="mt-6 flex items-start gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900"><AlertTriangle size={18} className="mt-0.5 shrink-0"/><p>Basic catalogue record only. Detailed medical information is not yet approved for publication. Please consult a licensed pharmacist or doctor for advice.</p></div>}
               <div className="mt-6 flex items-start gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900"><AlertTriangle size={18} className="mt-0.5 shrink-0"/><p>Catalogue information only. Price, stock and availability may vary by pharmacy. Confirm product details with a licensed pharmacist before purchase.</p></div>
             </section>
             {availableSections.length > 0 && <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm md:p-7"><h2 className="text-lg font-bold text-slate-900">Medicine details</h2><div className="mt-4 flex flex-wrap gap-2">{availableSections.map(s=><a key={s.id} href={'#'+s.id} className="rounded-full border px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-50">{s.title}</a>)}</div></section>}
             {availableSections.map(section => { const Icon=section.icon; return <section id={section.id} key={section.id} className="scroll-mt-5 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm md:p-7"><h2 className="flex items-center gap-2 text-xl font-bold text-slate-900"><Icon size={20} className="text-emerald-700"/>{section.title}</h2><div className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-700">{medicine[section.field]}</div></section>; })}
             {(medicine.chemical_class || medicine.therapeutic_class || medicine.action_class || medicine.habit_forming || medicine.generic_names) && <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm md:p-7"><h2 className="text-xl font-bold text-slate-900">Additional medicine information</h2><dl className="mt-4 divide-y">{[['Chemical class',medicine.chemical_class],['Therapeutic class',medicine.therapeutic_class],['Action class',medicine.action_class],['Habit forming',medicine.habit_forming],['Generic names',medicine.generic_names]].filter(x=>clean(x[1] as string|null)).map(([label,value])=><div key={String(label)} className="grid gap-1 py-3 sm:grid-cols-[180px_1fr]"><dt className="text-sm font-semibold text-slate-600">{label}</dt><dd className="text-sm text-slate-800">{value}</dd></div>)}</dl></section>}
-            {related.length>0 && <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm md:p-7"><h2 className="text-xl font-bold text-slate-900">Similar medicines</h2><p className="mt-1 text-sm text-slate-500">Other published catalogue records with matching composition.</p><div className="mt-4 grid gap-3 sm:grid-cols-2">{related.map(item=><Link key={item.medicine_id} to={'/medicine/'+encodeURIComponent(item.seo_slug || item.medicine_id)} className="rounded-xl border p-4 transition hover:border-emerald-500 hover:bg-emerald-50/40"><p className="font-semibold text-slate-900">{item.medicine_name}</p><p className="mt-1 text-xs text-slate-500">{item.manufacturer || 'Manufacturer not listed'}{item.pack_size ? ' · '+item.pack_size : ''}</p>{item.composition && <p className="mt-2 line-clamp-2 text-xs text-slate-600">{item.composition}</p>}</Link>)}</div></section>}
+            {contentApproved && related.length>0 && <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm md:p-7"><h2 className="text-xl font-bold text-slate-900">Similar medicines</h2><p className="mt-1 text-sm text-slate-500">Other published catalogue records with matching composition.</p><div className="mt-4 grid gap-3 sm:grid-cols-2">{related.map(item=><Link key={item.medicine_id} to={'/medicine/'+encodeURIComponent(item.seo_slug || item.medicine_id)} className="rounded-xl border p-4 transition hover:border-emerald-500 hover:bg-emerald-50/40"><p className="font-semibold text-slate-900">{item.medicine_name}</p><p className="mt-1 text-xs text-slate-500">{item.manufacturer || 'Manufacturer not listed'}{item.pack_size ? ' · '+item.pack_size : ''}</p>{item.composition && <p className="mt-2 line-clamp-2 text-xs text-slate-600">{item.composition}</p>}</Link>)}</div></section>}
             <aside className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 text-sm leading-6 text-emerald-950"><p className="flex items-center gap-2 font-semibold"><ShieldCheck size={18}/> Important safety information</p><p className="mt-2">This content is for general educational purposes and is not a substitute for diagnosis or treatment. Do not start, stop or change a medicine without consulting your doctor or pharmacist. Follow the prescription and the product packaging.</p></aside>
           </div>
           <aside className="h-fit space-y-4 lg:sticky lg:top-5">
