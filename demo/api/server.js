@@ -1,4 +1,8 @@
 import http from "node:http";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+const here=dirname(fileURLToPath(import.meta.url));
 
 const medicines = [
   {medicine_id:"DEMO-001",medicine_name:"Paracetamol 500 mg",manufacturer:"Demo Healthcare Ltd.",composition:"Paracetamol 500 mg",seo_slug:"paracetamol-500-mg",seo_title:"Paracetamol 500 mg: Medicine Information",meta_description:"Demo information about Paracetamol 500 mg.",description:"Sample catalogue entry for demonstration only. This is not clinical guidance.",uses:"Example use information only; confirm suitability with a qualified healthcare professional.",benefits:"No treatment claims are made in this demo record.",side_effects:"Potential side effects vary. Refer to an approved product leaflet and consult a clinician.",how_to_use:"Use only as directed by a qualified healthcare professional and the approved product label.",storage:"Follow the storage instructions on the product packaging.",is_published:true,source_cleared:true,content_review_status:"APPROVED",rag_status:"PENDING"},
@@ -9,6 +13,7 @@ const send=(res,status,data)=>{res.writeHead(status,{"Content-Type":"application
 const server=http.createServer(async(req,res)=>{
  if(req.method==="OPTIONS"){send(res,204,{});return;}
  const url=new URL(req.url,"http://localhost");
+ if(req.method==="GET"&&url.pathname==="/"){try{const html=await readFile(resolve(here,"../web/index.html"));res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});res.end(html);}catch{send(res,500,{message:"Demo page unavailable"});}return;}
  if(req.method==="GET"&&url.pathname==="/health"){send(res,200,{ok:true,mode:"isolated-demo",database:"none",records:medicines.length});return;}
  if(req.method==="GET"&&url.pathname==="/api/medicine-information"){
   const q=(url.searchParams.get("q")||"").toLowerCase();
