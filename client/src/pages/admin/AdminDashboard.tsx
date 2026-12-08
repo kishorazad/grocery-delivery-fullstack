@@ -57,6 +57,7 @@ export default function AdminDashboard() {
                     </div>
                 ))}
             </div>
+            <div className="bg-white rounded-2xl border border-app-border p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4"><div><h2 className="text-lg font-semibold">Medicine Information SEO & RAG</h2><p className="text-sm text-zinc-500 mt-1">Manage information-only medicine pages, publishing approvals, SEO fields and RAG status.</p></div><Link to="/admin/medicine-information" className="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl text-sm font-medium">Open Medicine Dashboard</Link></div>
             <MedicineDatabasePanel />
             {/* Import Medicines */}
 <div className="bg-white rounded-2xl border border-app-border p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
