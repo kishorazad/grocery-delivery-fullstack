@@ -119,7 +119,7 @@ export default function AdminProducts() {
                     <div className="p-6 space-y-5">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div><h2 className="text-xl font-semibold text-zinc-900">Medicine Database</h2><p className="text-sm text-zinc-500 mt-1">Manage DB3 medicines. Original staging records remain unchanged; customer visibility requires publishing.</p></div>
-                            <button onClick={exportMedicines} className="px-4 py-2 rounded-xl border text-sm font-medium">Export Excel</button>
+                            <div className="flex gap-2"><button onClick={exportMedicines} className="px-4 py-2 rounded-xl border text-sm font-medium">Export Excel</button><button onClick={()=>{setSelectedMedicine({medicine_id:""});setMedicineDraft({medicine_id:"",medicine_name:"",stock:0,is_published:false});}} className="px-4 py-2 rounded-xl bg-app-green text-white text-sm font-medium">Add Medicine</button></div>
                         </div>
                         <div className="flex flex-wrap gap-2 items-center">
                             <form className="flex flex-1 min-w-64 gap-2" onSubmit={e => { e.preventDefault(); void loadManagedMedicines(medicineQuery,1); }}>
@@ -135,7 +135,8 @@ export default function AdminProducts() {
                         {medicineLoading && <p className="text-sm text-zinc-500">Loading medicine records...</p>}
                         {medicineError && <p className="text-sm text-red-600">{medicineError}</p>}
                         {selectedMedicine && <div className="border border-app-border rounded-xl p-5 space-y-4">
-                            <div className="flex justify-between items-center"><div><h3 className="font-semibold">Edit Medicine</h3><p className="text-xs text-zinc-500">{selectedMedicine.medicine_id}</p></div><button onClick={()=>setSelectedMedicine(null)} className="text-sm text-zinc-500">Close</button></div>
+                            <div className="flex justify-between items-center"><div><h3 className="font-semibold">{selectedMedicine.medicine_id ? "Edit Medicine" : "Add Medicine"}</h3><p className="text-xs text-zinc-500">{selectedMedicine.medicine_id || "New medicine record"}</p></div><button onClick={()=>setSelectedMedicine(null)} className="text-sm text-zinc-500">Close</button></div>
+                            {!selectedMedicine.medicine_id && <label className="block text-xs text-zinc-600">Medicine ID<input value={medicineDraft.medicine_id||""} onChange={e=>setMedicineDraft((d:any)=>({...d,medicine_id:e.target.value}))} className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"/></label>}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 {[
                                     ["medicine_name","Medicine name"],["manufacturer","Manufacturer"],["dosage_form","Dosage form"],["pack_size","Pack size"],["composition","Composition"],["prescription_status","Prescription status"],["price_reference","Reference price"],["selling_price","Selling price"],["mrp","MRP"],["stock","Stock"],["image_url","Image URL"],["generic_names","Generic names"],["chemical_class","Chemical class"],["therapeutic_class","Therapeutic class"],["action_class","Action class"],["habit_forming","Habit forming"],["description","Description"],["uses","Uses"],["benefits","Benefits"],["side_effects","Side effects"],["how_to_use","How to use"],["storage","Storage"]
