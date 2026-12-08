@@ -16,6 +16,8 @@ import { extendedMedicinePrisma } from "./config/extendedMedicinePrisma.js";
 
 import medicineRouter from "./routes/medicineRoutes.js";
 import medicineCatalogRouter from "./routes/medicineCatalogRoutes.js";
+import medicineInformationAdminRouter from "./routes/medicineInformationAdminRoutes.js";
+import medicineInformationPublicRouter from "./routes/medicineInformationPublicRoutes.js";
 import nodemailer from "nodemailer";
 const app = express();
 app.get("/hello", (req, res) => {
@@ -182,6 +184,8 @@ app.use("/api/medicines", medicineRouter);
 
 // New extended medicine catalogue API
 app.use("/api/medicine-catalog", medicineCatalogRouter);
+app.use("/api/medicine-information", medicineInformationPublicRouter);
+app.use("/api/admin/medicine-information", medicineInformationAdminRouter);
 
 app.use("/api/upload", uploadRouter);
 app.use("/api/orders", orderRouter);
