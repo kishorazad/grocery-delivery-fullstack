@@ -45,7 +45,6 @@ console.log(
 );
 
 void verifyExtendedMedicineDatabase();
-void verifyExtendedMedicineDatabase();
 const transporter = nodemailer.createTransport({
     host: "smtp-relay.brevo.com",
     port: 587,
