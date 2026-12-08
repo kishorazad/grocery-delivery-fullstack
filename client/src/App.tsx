@@ -53,6 +53,7 @@ import AdminDeliveryPartners from "./pages/admin/AdminDeliveryPartners";
 
 import ImportMedicines from "./pages/admin/ImportMedicines";
 import MedicineInformationAdmin from "./pages/admin/MedicineInformationAdmin";
+import MedicineInformationPage from "./pages/MedicineInformationPage";
 
 import DeliveryLogin from "./pages/delivery/DeliveryLogin";
 
@@ -157,6 +158,7 @@ onMessage(messaging, (payload) => {
             />
 
             <Routes>
+                <Route path="/medicine/:slug" element={<MedicineInformationPage />} />
 
                 {/* AUTH */}
 
