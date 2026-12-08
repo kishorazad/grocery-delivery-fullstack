@@ -37,7 +37,7 @@ export const listManagedMedicines = async (req: Request, res: Response) => {
         const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 25));
         const offset = (page - 1) * limit;
         const pattern = `%${q}%`;
-        const rows = await extendedMedicinePrisma.$queryRaw<any[]>\`
+        const rows = await extendedMedicinePrisma.$queryRaw<any[]>`
             SELECT s.medicine_id,
                 COALESCE(a.medicine_name, s.medicine_name) AS medicine_name,
                 COALESCE(a.manufacturer, s.manufacturer) AS manufacturer,
