@@ -6,6 +6,7 @@ import { statusColors } from "../../assets/assets";
 import api from "../../config/api";
 import { UploadCloudIcon } from "lucide-react";
 import { BellIcon } from "lucide-react";
+import MedicineDatabasePanel from "./MedicineDatabasePanel";
 
 interface Stats {
     totalOrders: number;
@@ -56,6 +57,7 @@ export default function AdminDashboard() {
                     </div>
                 ))}
             </div>
+            <MedicineDatabasePanel />
             {/* Import Medicines */}
 <div className="bg-white rounded-2xl border border-app-border p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
 
