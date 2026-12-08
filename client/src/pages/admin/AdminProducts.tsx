@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { PlusIcon, EditIcon, XIcon, SearchIcon, DatabaseIcon } from "lucide-react";
+import { PlusIcon, EditIcon, XIcon, DatabaseIcon } from "lucide-react";
 import type { Product } from "../../types";
 import Loading from "../../components/Loading";
 import api from "../../config/api";
@@ -8,9 +8,6 @@ import toast from "react-hot-toast";
 
 export default function AdminProducts() {
     const currency = import.meta.env.VITE_CURRENCY_SYMBOL || "$";
-const API_URL =
-    import.meta.env.VITE_API_URL ||
-    "https://grocery-delivery-fullstack-xrcw.onrender.com";
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<"products" | "medicines">("products");
@@ -81,20 +78,6 @@ const API_URL =
             anchor.click();
             URL.revokeObjectURL(url);
         } catch (error: any) { toast.error(error.response?.data?.message || "Export failed"); }
-    };
-
-    const searchMedicines = async (term = medicineQuery) => {
-        setMedicineLoading(true);
-        setMedicineError("");
-        try {
-            const { data } = await api.get("/medicines", { params: { q: term.trim(), limit: 50 } });
-            setMedicines(data.medicines || []);
-        } catch (error: any) {
-            setMedicines([]);
-            setMedicineError(error.response?.data?.message || "Unable to load live medicine database.");
-        } finally {
-            setMedicineLoading(false);
-        }
     };
 
     const fetchProducts = async () => {
