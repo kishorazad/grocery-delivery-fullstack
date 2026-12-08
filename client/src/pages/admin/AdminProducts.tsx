@@ -18,6 +18,70 @@ const API_URL =
     const [medicines, setMedicines] = useState<any[]>([]);
     const [medicineLoading, setMedicineLoading] = useState(false);
     const [medicineError, setMedicineError] = useState("");
+    const [medicinePage, setMedicinePage] = useState(1);
+    const [medicineTotal, setMedicineTotal] = useState(0);
+    const [selectedMedicine, setSelectedMedicine] = useState<any | null>(null);
+    const [medicineSaving, setMedicineSaving] = useState(false);
+    const [medicineDraft, setMedicineDraft] = useState<any>({});
+    const [medicineFile, setMedicineFile] = useState<File | null>(null);
+
+    const loadManagedMedicines = async (term = medicineQuery, page = medicinePage) => {
+        setMedicineLoading(true);
+        setMedicineError("");
+        try {
+            const { data } = await api.get("/admin/medicine-database", { params: { q: term.trim(), page, limit: 25 } });
+            setMedicines(data.medicines || []);
+            setMedicineTotal(data.pagination?.total || 0);
+            setMedicinePage(page);
+        } catch (error: any) {
+            setMedicines([]);
+            setMedicineError(error.response?.data?.message || "Unable to load admin medicine database. Run the DB3 setup SQL first.");
+        } finally { setMedicineLoading(false); }
+    };
+
+    const openMedicineEditor = (medicine: any) => {
+        setSelectedMedicine(medicine);
+        setMedicineDraft({ ...medicine });
+    };
+
+    const saveMedicine = async () => {
+        if (!selectedMedicine?.medicine_id && !medicineDraft.medicine_id) return;
+        setMedicineSaving(true);
+        try {
+            const id = selectedMedicine?.medicine_id || medicineDraft.medicine_id;
+            await api.put("/admin/medicine-database/" + encodeURIComponent(id), medicineDraft);
+            toast.success("Medicine details saved");
+            setSelectedMedicine(null);
+            await loadManagedMedicines();
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Unable to save medicine");
+        } finally { setMedicineSaving(false); }
+    };
+
+    const importMedicineFile = async () => {
+        if (!medicineFile) return;
+        const form = new FormData();
+        form.append("file", medicineFile);
+        try {
+            const { data } = await api.post("/admin/medicine-database/import", form);
+            toast.success(data.imported + " medicines imported");
+            if (data.errorCount) toast.error(data.errorCount + " rows need correction");
+            setMedicineFile(null);
+            await loadManagedMedicines();
+        } catch (error: any) { toast.error(error.response?.data?.message || "Import failed"); }
+    };
+
+    const exportMedicines = async () => {
+        try {
+            const { data } = await api.get("/admin/medicine-database/export", { responseType: "blob" });
+            const url = URL.createObjectURL(data);
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = "pillnow-medicine-database.xlsx";
+            anchor.click();
+            URL.revokeObjectURL(url);
+        } catch (error: any) { toast.error(error.response?.data?.message || "Export failed"); }
+    };
 
     const searchMedicines = async (term = medicineQuery) => {
         setMedicineLoading(true);
@@ -66,22 +130,42 @@ const API_URL =
             <div className="bg-white rounded-2xl shadow-sm border border-app-border overflow-hidden">
                 <div className="px-6 pt-5 flex items-center gap-2 border-b border-app-border">
                     <button onClick={() => setActiveTab("products")} className={"px-4 py-3 text-sm font-semibold border-b-2 " + (activeTab === "products" ? "border-app-green text-app-green" : "border-transparent text-zinc-500")}>Store Products</button>
-                    <button onClick={() => { setActiveTab("medicines"); if (medicines.length === 0) void searchMedicines("Cipcal"); }} className={"px-4 py-3 text-sm font-semibold border-b-2 flex items-center gap-2 " + (activeTab === "medicines" ? "border-app-green text-app-green" : "border-transparent text-zinc-500")}><DatabaseIcon className="size-4" /> Medicine Database</button>
+                    <button onClick={() => { setActiveTab("medicines"); void loadManagedMedicines("Cipcal", 1); }} className={"px-4 py-3 text-sm font-semibold border-b-2 flex items-center gap-2 " + (activeTab === "medicines" ? "border-app-green text-app-green" : "border-transparent text-zinc-500")}><DatabaseIcon className="size-4" /> Medicine Database</button>
                 </div>
                 {activeTab === "medicines" ? (
                     <div className="p-6 space-y-5">
-                        <div><h2 className="text-xl font-semibold text-zinc-900">Live Medicine Database</h2><p className="text-sm text-zinc-500 mt-1">Read-only search from the connected medicine master database (DB2). These records are not automatically added to Store Products.</p></div>
-                        <form className="flex flex-col sm:flex-row gap-2" onSubmit={(event) => { event.preventDefault(); void searchMedicines(); }}>
-                            <input value={medicineQuery} onChange={(event) => setMedicineQuery(event.target.value)} placeholder="Search by medicine name, ID or ingredient" className="flex-1 border border-app-border rounded-xl px-4 py-3 text-sm" />
-                            <button type="submit" disabled={medicineLoading || !medicineQuery.trim()} className="flex items-center justify-center gap-2 px-5 py-3 bg-app-green text-white rounded-xl text-sm font-medium disabled:opacity-60"><SearchIcon className="size-4" /> Search medicines</button>
-                        </form>
-                        {medicineLoading && <p className="text-sm text-zinc-500">Searching connected medicine database...</p>}
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div><h2 className="text-xl font-semibold text-zinc-900">Medicine Database</h2><p className="text-sm text-zinc-500 mt-1">Manage DB3 medicines. Original staging records remain unchanged; customer visibility requires publishing.</p></div>
+                            <button onClick={exportMedicines} className="px-4 py-2 rounded-xl border text-sm font-medium">Export Excel</button>
+                        </div>
+                        <div className="flex flex-wrap gap-2 items-center">
+                            <form className="flex flex-1 min-w-64 gap-2" onSubmit={e => { e.preventDefault(); void loadManagedMedicines(medicineQuery,1); }}>
+                                <input value={medicineQuery} onChange={e=>setMedicineQuery(e.target.value)} placeholder="Search medicine name, ID or composition" className="flex-1 border border-app-border rounded-xl px-4 py-3 text-sm"/>
+                                <button className="px-5 py-3 bg-app-green text-white rounded-xl text-sm">Search</button>
+                            </form>
+                            <label className="px-4 py-3 bg-orange-500 text-white rounded-xl text-sm cursor-pointer">Choose Excel / CSV
+                                <input type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={e=>setMedicineFile(e.target.files?.[0]||null)}/>
+                            </label>
+                            <button disabled={!medicineFile} onClick={importMedicineFile} className="px-4 py-3 bg-app-green text-white rounded-xl text-sm disabled:opacity-50">Bulk Import</button>
+                        </div>
+                        {medicineFile && <p className="text-xs text-zinc-500">Selected: {medicineFile.name}</p>}
+                        {medicineLoading && <p className="text-sm text-zinc-500">Loading medicine records...</p>}
                         {medicineError && <p className="text-sm text-red-600">{medicineError}</p>}
-                        {!medicineLoading && !medicineError && medicines.length === 0 && <p className="text-sm text-zinc-500">No medicine records found.</p>}
-                        {medicines.length > 0 && <div className="overflow-x-auto border border-app-border rounded-xl"><table className="w-full text-left text-sm">
-                            <thead className="bg-app-cream/50 text-zinc-500 uppercase text-xs"><tr><th className="px-4 py-3">Medicine name</th><th className="px-4 py-3">Medicine ID</th><th className="px-4 py-3">Manufacturer</th><th className="px-4 py-3">Composition</th><th className="px-4 py-3">Price</th><th className="px-4 py-3">Form / Pack</th></tr></thead>
-                            <tbody className="divide-y divide-app-border">{medicines.map((medicine) => <tr key={medicine.medicine_id}><td className="px-4 py-3 font-semibold text-zinc-900">{medicine.medicine_name}</td><td className="px-4 py-3 font-mono text-xs">{medicine.medicine_id}</td><td className="px-4 py-3">{medicine.manufacturer || "—"}</td><td className="px-4 py-3 whitespace-normal min-w-56">{medicine.composition_full || medicine.active_ingredient || medicine.salt_composition || "—"}</td><td className="px-4 py-3">{medicine.price_inr == null ? "—" : "₹" + medicine.price_inr}</td><td className="px-4 py-3">{[medicine.dosage_form, medicine.pack_size].filter(Boolean).join(" / ") || "—"}</td></tr>)}</tbody>
-                        </table></div>}
+                        {selectedMedicine && <div className="border border-app-border rounded-xl p-5 space-y-4">
+                            <div className="flex justify-between items-center"><div><h3 className="font-semibold">Edit Medicine</h3><p className="text-xs text-zinc-500">{selectedMedicine.medicine_id}</p></div><button onClick={()=>setSelectedMedicine(null)} className="text-sm text-zinc-500">Close</button></div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                {[
+                                    ["medicine_name","Medicine name"],["manufacturer","Manufacturer"],["dosage_form","Dosage form"],["pack_size","Pack size"],["composition","Composition"],["prescription_status","Prescription status"],["price_reference","Reference price"],["selling_price","Selling price"],["mrp","MRP"],["stock","Stock"],["image_url","Image URL"],["generic_names","Generic names"],["chemical_class","Chemical class"],["therapeutic_class","Therapeutic class"],["action_class","Action class"],["habit_forming","Habit forming"],["description","Description"],["uses","Uses"],["benefits","Benefits"],["side_effects","Side effects"],["how_to_use","How to use"],["storage","Storage"]
+                                ].map(([key,label])=><label key={key} className="text-xs text-zinc-600">{label}<input value={medicineDraft[key] ?? ""} onChange={e=>setMedicineDraft((d:any)=>({...d,[key]:e.target.value}))} className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"/></label>)}
+                            </div>
+                            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!medicineDraft.is_published} onChange={e=>setMedicineDraft((d:any)=>({...d,is_published:e.target.checked}))}/> Publish to customer website</label>
+                            <button disabled={medicineSaving} onClick={saveMedicine} className="px-5 py-2 bg-app-green text-white rounded-lg text-sm">{medicineSaving?"Saving...":"Save Medicine"}</button>
+                        </div>}
+                        <div className="overflow-x-auto border border-app-border rounded-xl">
+                            <table className="w-full text-left text-sm whitespace-nowrap"><thead className="bg-app-cream/50 text-zinc-500 uppercase text-xs"><tr><th className="px-4 py-3">Medicine</th><th className="px-4 py-3">ID</th><th className="px-4 py-3">Manufacturer</th><th className="px-4 py-3">Selling price</th><th className="px-4 py-3">Stock</th><th className="px-4 py-3">Visibility</th><th className="px-4 py-3">Action</th></tr></thead>
+                            <tbody className="divide-y divide-app-border">{medicines.map(m=><tr key={m.medicine_id}><td className="px-4 py-3 font-semibold">{m.medicine_name}</td><td className="px-4 py-3 font-mono text-xs">{m.medicine_id}</td><td className="px-4 py-3">{m.manufacturer||"—"}</td><td className="px-4 py-3">{m.selling_price==null?"Not set":"₹"+m.selling_price}</td><td className="px-4 py-3">{m.stock??0}</td><td className="px-4 py-3">{m.is_published?"Published":"Hidden"}</td><td className="px-4 py-3"><button onClick={()=>openMedicineEditor(m)} className="px-3 py-2 rounded-lg bg-zinc-100 text-xs">Edit details</button></td></tr>)}</tbody></table>
+                        </div>
+                        <div className="flex justify-between items-center text-sm"><span>{medicineTotal.toLocaleString()} source medicines</span><div className="flex gap-2"><button disabled={medicinePage<=1||medicineLoading} onClick={()=>void loadManagedMedicines(medicineQuery,medicinePage-1)} className="px-3 py-2 border rounded-lg disabled:opacity-40">Previous</button><span className="px-2 py-2">Page {medicinePage}</span><button disabled={medicinePage*25>=medicineTotal||medicineLoading} onClick={()=>void loadManagedMedicines(medicineQuery,medicinePage+1)} className="px-3 py-2 border rounded-lg disabled:opacity-40">Next</button></div></div>
                     </div>
                 ) : <>
                 <div className="px-6 py-5 border-b border-app-border flex items-center justify-between gap-4 flex-wrap">
