@@ -65,13 +65,13 @@ export const listManagedMedicines = async (req: Request, res: Response) => {
                 OR COALESCE(s.composition, '') ILIKE ${pattern}
             ORDER BY s.medicine_name
             LIMIT ${limit} OFFSET ${offset}
-        \`;
-        const count = await extendedMedicinePrisma.$queryRaw<Array<{ total: bigint }>>\`
+        `;
+        const count = await extendedMedicinePrisma.$queryRaw<Array<{ total: bigint }>>`
             SELECT COUNT(*) AS total FROM public.medicine_catalog_staging s
             WHERE ${q} = '' OR s.medicine_name ILIKE ${pattern}
                 OR s.medicine_id ILIKE ${pattern}
                 OR COALESCE(s.composition, '') ILIKE ${pattern}
-        \`;
+        `;
         return res.json({ success: true, medicines: rows, pagination: { page, limit, total: Number(count[0]?.total || 0) } });
     } catch (error: any) {
         console.error("Admin medicine list:", error);
@@ -85,9 +85,9 @@ export const saveManagedMedicine = async (req: Request, res: Response) => {
         if (!medicineId) return res.status(400).json({ success: false, message: "Medicine ID is required" });
         const data = cleanInput(req.body || {});
         if (!data.medicine_name || !String(data.medicine_name).trim()) {
-            const source = await extendedMedicinePrisma.$queryRaw<any[]>\`
+            const source = await extendedMedicinePrisma.$queryRaw<any[]>`
                 SELECT * FROM public.medicine_catalog_staging WHERE medicine_id = ${medicineId} LIMIT 1
-            \`;
+            `;
             if (!source.length) return res.status(400).json({ success: false, message: "Medicine name is required for a new record" });
             const s = source[0];
             data.medicine_name = s.medicine_name;
@@ -115,11 +115,11 @@ export const saveManagedMedicine = async (req: Request, res: Response) => {
 export const archiveManagedMedicine = async (req: Request, res: Response) => {
     try {
         const id = String(req.params.id);
-        const result = await extendedMedicinePrisma.$queryRaw<any[]>\`
+        const result = await extendedMedicinePrisma.$queryRaw<any[]>`
             UPDATE public.medicine_catalog_admin
             SET is_archived = TRUE, is_published = FALSE, updated_at = NOW()
             WHERE medicine_id = ${id} RETURNING medicine_id
-        \`;
+        `;
         if (!result.length) return res.status(404).json({ success: false, message: "Managed medicine not found. Save it before archiving." });
         return res.json({ success: true, medicineId: id });
     } catch (error: any) {
@@ -141,12 +141,12 @@ export const importManagedMedicines = async (req: Request, res: Response) => {
             if (!id) { errors.push(`Row ${i + 2}: medicine_id is required`); continue; }
             const data = cleanInput(row);
             if (!data.medicine_name) {
-                const source = await extendedMedicinePrisma.$queryRaw<any[]>\`
+                const source = await extendedMedicinePrisma.$queryRaw<any[]>`
                     SELECT medicine_name, manufacturer, dosage_form, pack_size, composition,
                     price_reference, prescription_status, is_discontinued, chemical_class,
                     therapeutic_class, action_class, habit_forming, generic_names
                     FROM public.medicine_catalog_staging WHERE medicine_id = ${id} LIMIT 1
-                \`;
+                `;
                 if (source.length) Object.assign(data, Object.fromEntries(Object.entries(source[0]).filter(([k]) => !(k in data))));
             }
             if (!data.medicine_name) { errors.push(`Row ${i + 2}: medicine not found in source and medicine_name is missing`); continue; }
@@ -167,7 +167,7 @@ export const importManagedMedicines = async (req: Request, res: Response) => {
 
 export const exportManagedMedicines = async (_req: Request, res: Response) => {
     try {
-        const rows = await extendedMedicinePrisma.$queryRaw<any[]>\`
+        const rows = await extendedMedicinePrisma.$queryRaw<any[]>`
             SELECT s.medicine_id,
                 COALESCE(a.medicine_name,s.medicine_name) AS medicine_name,
                 COALESCE(a.manufacturer,s.manufacturer) AS manufacturer,
@@ -180,7 +180,7 @@ export const exportManagedMedicines = async (_req: Request, res: Response) => {
             FROM public.medicine_catalog_staging s
             LEFT JOIN public.medicine_catalog_admin a ON a.medicine_id=s.medicine_id
             ORDER BY s.medicine_name
-        \`;
+        `;
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows), "Medicines");
         const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
