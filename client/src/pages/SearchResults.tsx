@@ -89,7 +89,7 @@ const SearchResults = () => {
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                     {medicines.map((medicine) => (
-                                        <article key={medicine.medicine_id} className="bg-white rounded-2xl border border-orange-100 p-5 shadow-sm">
+                                        <Link to={`/medicine/${encodeURIComponent(medicine.medicine_id)}`} key={medicine.medicine_id} className="block bg-white rounded-2xl border border-orange-100 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-600">
                                             <h3 className="font-semibold text-slate-800">{medicine.medicine_name}</h3>
                                             <p className="text-xs text-slate-400 mt-1">Medicine ID: {medicine.medicine_id}</p>
                                             {medicine.manufacturer && <p className="text-sm text-slate-600 mt-2">Manufacturer: {medicine.manufacturer}</p>}
@@ -98,7 +98,8 @@ const SearchResults = () => {
                                             {medicine.pack_size && <p className="text-sm text-slate-600 mt-1">Pack: {medicine.pack_size}</p>}
                                             <p className="text-xs text-slate-400 mt-3">{medicine.price_inr != null ? `Listed database price: ₹${medicine.price_inr}` : "Price not available in database"}</p>
                                             <p className="text-[11px] text-amber-700 mt-2">Catalogue record only — availability and selling price require pharmacy confirmation.</p>
-                                        </article>
+                                        <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-emerald-700">View medicine information <span aria-hidden="true">→</span></p>
+                                        </Link>
                                     ))}
                                 </div>
                             </section>
