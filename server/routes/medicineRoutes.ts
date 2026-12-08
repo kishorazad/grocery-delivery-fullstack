@@ -11,7 +11,7 @@ medicineRouter.get("/", async (req: Request, res: Response) => {
         const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
         const offset = (page - 1) * limit;
         const pattern = `%${q}%`;
-        const medicines = await extendedMedicinePrisma.$queryRaw<any[]>\`
+        const medicines = await extendedMedicinePrisma.$queryRaw<any[]>`
             SELECT medicine_id, medicine_name, manufacturer, dosage_form, pack_size,
                 composition, price_reference, selling_price, mrp, stock, image_url,
                 description, uses, benefits, side_effects, how_to_use, storage,
@@ -22,13 +22,13 @@ medicineRouter.get("/", async (req: Request, res: Response) => {
                    OR medicine_id ILIKE ${pattern} OR COALESCE(composition,'') ILIKE ${pattern})
             ORDER BY medicine_name ASC
             LIMIT ${limit} OFFSET ${offset}
-        \`;
-        const count = await extendedMedicinePrisma.$queryRaw<Array<{ total: bigint }>>\`
+        `;
+        const count = await extendedMedicinePrisma.$queryRaw<Array<{ total: bigint }>>`
             SELECT COUNT(*) AS total FROM public.medicine_catalog_admin
             WHERE is_published = TRUE AND is_archived = FALSE
               AND (${q} = '' OR medicine_name ILIKE ${pattern}
                    OR medicine_id ILIKE ${pattern} OR COALESCE(composition,'') ILIKE ${pattern})
-        \`;
+        `;
         const total = Number(count[0]?.total || 0);
         return res.json({ success: true, medicines, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
     } catch (error) {
@@ -41,7 +41,7 @@ medicineRouter.get("/", async (req: Request, res: Response) => {
 medicineRouter.get("/:id", async (req: Request, res: Response) => {
     try {
         const id = req.params.id;
-        const result = await extendedMedicinePrisma.$queryRaw<any[]>\`
+        const result = await extendedMedicinePrisma.$queryRaw<any[]>`
             SELECT medicine_id, medicine_name, manufacturer, dosage_form, pack_size,
                 composition, price_reference, selling_price, mrp, stock, image_url,
                 description, uses, benefits, side_effects, how_to_use, storage,
@@ -49,7 +49,7 @@ medicineRouter.get("/:id", async (req: Request, res: Response) => {
             FROM public.medicine_catalog_admin
             WHERE medicine_id = ${id} AND is_published = TRUE AND is_archived = FALSE
             LIMIT 1
-        \`;
+        `;
         if (!result.length) return res.status(404).json({ success: false, message: "Medicine not found" });
         return res.json({ success: true, medicine: result[0] });
     } catch (error) {
