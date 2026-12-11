@@ -65,8 +65,10 @@ export const listPharmacistApplications = async (_req: Request, res: Response) =
 export const reviewPharmacistApplication = async (req: Request, res: Response) => {
     try {
         const reviewerId = req.user?.id;
-        const { status, rejectionReason, verificationReference } = req.body;
+        const { status, rejectionReason } = req.body;
+        const applicationId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
         if (!reviewerId) return res.status(401).json({ message: "Authentication required" });
+        if (!applicationId) return res.status(400).json({ message: "Application ID is required" });
         if (!["VERIFIED", "REJECTED", "PENDING"].includes(status)) {
             return res.status(400).json({ message: "Invalid application status" });
         }
@@ -74,11 +76,11 @@ export const reviewPharmacistApplication = async (req: Request, res: Response) =
         if (status === "REJECTED" && !(typeof rejectionReason === "string" && rejectionReason.trim())) {
             return res.status(400).json({ message: "A reason is required when rejecting an application" });
         }
-        const existing = await prisma.pharmacistProfile.findUnique({ where: { id: req.params.id } });
+        const existing = await prisma.pharmacistProfile.findUnique({ where: { id: applicationId } });
         if (!existing) return res.status(404).json({ message: "Application not found" });
         const result = await prisma.$transaction(async (tx: any) => {
             const profile = await tx.pharmacistProfile.update({
-                where: { id: req.params.id },
+                where: { id: applicationId },
                 data: { status, rejectionReason: status === "REJECTED" ? rejectionReason.trim() : null, reviewedAt: new Date(), reviewedById: reviewerId },
             });
             await tx.user.update({
