@@ -6,6 +6,7 @@ export interface User {
     avatar: string;
     addresses: Address[];
     isAdmin?: boolean;
+    role?: string;
     createdAt: string;
     updatedAt: string;
 }

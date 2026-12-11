@@ -24,6 +24,7 @@ model User {
 
   addresses Address[]
   orders    Order[]
+  pharmacistProfile PharmacistProfile?
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -222,4 +223,22 @@ model Notification {
   image     String?
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
+}
+
+model PharmacistProfile {
+  id                 String   @id @default(uuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  registrationNumber String
+  pharmacyCouncil    String
+  registrationState  String
+  contactPhone       String
+  status             String   @default("PENDING")
+  rejectionReason    String?
+  reviewedById       String?
+  reviewedAt         DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([status, createdAt])
 }
