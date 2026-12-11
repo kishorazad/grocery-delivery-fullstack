@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { prisma } from "../config/prisma.js";
 
 const publicProfile = (profile: any) => ({
@@ -93,7 +93,7 @@ export const reviewPharmacistApplication = async (req: Request, res: Response) =
     }
 };
 
-export const requireVerifiedPharmacist = async (req: Request, res: Response, next: Function) => {
+export const requireVerifiedPharmacist = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const userId = req.user?.id;
         if (!userId) return res.status(401).json({ message: "Authentication required" });
