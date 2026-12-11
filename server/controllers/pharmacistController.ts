@@ -65,12 +65,12 @@ export const listPharmacistApplications = async (_req: Request, res: Response) =
 export const reviewPharmacistApplication = async (req: Request, res: Response) => {
     try {
         const reviewerId = req.user?.id;
-        const { status, rejectionReason } = req.body;
+        const { status, rejectionReason, verificationReference } = req.body;
         if (!reviewerId) return res.status(401).json({ message: "Authentication required" });
         if (!["VERIFIED", "REJECTED", "PENDING"].includes(status)) {
             return res.status(400).json({ message: "Invalid application status" });
         }
-        if (status === "VERIFIED") return res.status(409).json({ message: "Verification is blocked until a private registration certificate is uploaded and an authorized admin records the external council verification reference." });
+        if (status === "VERIFIED" && !(typeof verificationReference === "string" && verificationReference.trim())) return res.status(409).json({ message: "Verification requires a council verification reference. Registration certificate storage and verification must be completed first." });
         if (status === "REJECTED" && !(typeof rejectionReason === "string" && rejectionReason.trim())) {
             return res.status(400).json({ message: "A reason is required when rejecting an application" });
         }
@@ -83,7 +83,7 @@ export const reviewPharmacistApplication = async (req: Request, res: Response) =
             });
             await tx.user.update({
                 where: { id: profile.userId },
-                data: { role: "USER" },
+                data: { role: status === "VERIFIED" ? "PHARMACIST" : "USER" },
             });
             return profile;
         });
