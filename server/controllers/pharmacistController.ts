@@ -70,6 +70,7 @@ export const reviewPharmacistApplication = async (req: Request, res: Response) =
         if (!["VERIFIED", "REJECTED", "PENDING"].includes(status)) {
             return res.status(400).json({ message: "Invalid application status" });
         }
+        if (status === "VERIFIED") return res.status(409).json({ message: "Verification is blocked until a private registration certificate is uploaded and an authorized admin records the external council verification reference." });
         if (status === "REJECTED" && !(typeof rejectionReason === "string" && rejectionReason.trim())) {
             return res.status(400).json({ message: "A reason is required when rejecting an application" });
         }
@@ -82,11 +83,11 @@ export const reviewPharmacistApplication = async (req: Request, res: Response) =
             });
             await tx.user.update({
                 where: { id: profile.userId },
-                data: { role: status === "VERIFIED" ? "PHARMACIST" : "USER" },
+                data: { role: "USER" },
             });
             return profile;
         });
-        return res.json({ profile: publicProfile(result), message: "Pharmacist application updated" });
+        return res.json({ profile: publicProfile(result), message: "Application updated. Pharmacist access remains disabled until document verification is completed." });
     } catch (error) {
         console.error("PHARMACIST REVIEW ERROR", error);
         return res.status(500).json({ message: "Unable to update pharmacist application" });
