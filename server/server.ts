@@ -18,6 +18,8 @@ import medicineRouter from "./routes/medicineRoutes.js";
 import medicineCatalogRouter from "./routes/medicineCatalogRoutes.js";
 import medicineInformationAdminRouter from "./routes/medicineInformationAdminRoutes.js";
 import medicineInformationPublicRouter from "./routes/medicineInformationPublicRoutes.js";
+import pharmacistRouter from "./routes/pharmacistRoutes.js";
+import pharmacistAdminRouter from "./routes/pharmacistAdminRoutes.js";
 import nodemailer from "nodemailer";
 const app = express();
 app.get("/hello", (req, res) => {
@@ -186,6 +188,8 @@ app.use("/api/medicines", medicineRouter);
 app.use("/api/medicine-catalog", medicineCatalogRouter);
 app.use("/api/medicine-information", medicineInformationPublicRouter);
 app.use("/api/admin/medicine-information", medicineInformationAdminRouter);
+app.use("/api/pharmacists", pharmacistRouter);
+app.use("/api/admin/pharmacists", pharmacistAdminRouter);
 
 app.use("/api/upload", uploadRouter);
 app.use("/api/orders", orderRouter);
