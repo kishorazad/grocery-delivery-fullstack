@@ -60,6 +60,8 @@ import DeliveryLogin from "./pages/delivery/DeliveryLogin";
 import DeliveryLayout from "./pages/delivery/DeliveryLayout";
 
 import DeliveryDashboard from "./pages/delivery/DeliveryDashboard";
+import PharmacistDashboard from "./pages/PharmacistDashboard";
+import PharmacistApplications from "./pages/admin/PharmacistApplications";
 
 const App = () => {
 
@@ -268,6 +270,7 @@ onMessage(messaging, (payload) => {
                         element={<ImportMedicines />}
                     />
                     <Route path="medicine-information" element={<MedicineInformationAdmin />} />
+                    <Route path="pharmacists" element={<PharmacistApplications />} />
 
                     <Route
                         path="orders"
@@ -279,6 +282,10 @@ onMessage(messaging, (payload) => {
                         element={<AdminDeliveryPartners />}
                     />
 
+                </Route>
+
+                <Route element={<ProtectedRoute />}>
+                    <Route path="/pharmacist" element={<PharmacistDashboard />} />
                 </Route>
 
                 {/* DELIVERY */}
